@@ -63,6 +63,12 @@ impl Setup {
             self.messages,
             self.clients,
         );
+        ensure!(
+            self.min_clients <= self.clients,
+            "a floor of {} clients but only {} clients",
+            self.min_clients,
+            self.clients,
+        );
         let longest = Self::text(self.messages - 1).len();
         ensure!(
             longest <= self.message_bytes,
