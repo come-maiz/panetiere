@@ -31,11 +31,11 @@ theorem share_add (params : Shamir.Params Scalar Party)
       Shamir.share params firstCoefficients firstSecret party
         + Shamir.share params secondCoefficients secondSecret party := by
   unfold Shamir.share
-  -- tailPolynomial_add (cslib): the tail polynomial of a + b is the sum of the tail polynomials
+  -- the tail polynomial of a + b is the sum of the tail polynomials
   simp only [Shamir.Polynomial.tailPolynomial_add]
-  -- sharingPolynomial_eval (cslib): the sharing polynomial at x is secret + x × (tail at x)
+  -- the sharing polynomial at x is secret + x × (tail at x)
   simp only [Shamir.Polynomial.sharingPolynomial_eval]
-  -- Polynomial.eval_add (Mathlib): (p + q) at x = p at x + q at x
+  -- (p + q) at x = p at x + q at x
   simp only [Polynomial.eval_add]
   -- what is left is ring arithmetic: s + t + x × (a + b) = (s + x × a) + (t + x × b)
   ring
@@ -63,11 +63,11 @@ def firstClientCoefficients : Shamir.Randomness fourServers := fun _ => 5
 
 -- server 0 sits at the point 1 and gets 3 + 1 × 5 = 8 = 1 modulo 7
 example : Shamir.share fourServers firstClientCoefficients 3 0 = 1 := by
-  -- tailPolynomial_degree_lt (cslib): the tail has degree below the threshold, here 1
+  -- the tail has degree below the threshold, here 1
   have degree_below_one :
       (Shamir.Polynomial.tailPolynomial fourServers.threshold firstClientCoefficients).degree < 1 :=
     Shamir.Polynomial.tailPolynomial_degree_lt _ _
-  -- tailPolynomial_coeff (cslib): the tail's coefficients are the ones we gave
+  -- the tail's coefficients are the ones we gave
   have first_coefficient :
       (Shamir.Polynomial.tailPolynomial fourServers.threshold firstClientCoefficients).coeff 0 =
         5 :=
