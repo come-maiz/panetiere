@@ -27,13 +27,13 @@ pub(crate) struct Args {
     #[arg(long, env = "SIM_ROUNDS", default_value_t = 1)]
     pub(crate) rounds: usize,
     /// How long to wait for every node to come up.
-    #[arg(long, env = "SIM_READY_TIMEOUT_SECS", default_value_t = 60)]
-    pub(crate) ready_timeout_secs: u64,
+    #[arg(long, env = "SIM_READY_TIMEOUT_SECONDS", default_value_t = 60)]
+    pub(crate) ready_timeout_seconds: u64,
     /// How long one round may take before the run fails. Nodes give up on a
     /// silent connection by themselves, but the coordinator waits for each
     /// node's whole step, so this is what stops a stalled round.
-    #[arg(long, env = "SIM_ROUND_TIMEOUT_SECS", default_value_t = 600)]
-    pub(crate) round_timeout_secs: u64,
+    #[arg(long, env = "SIM_ROUND_TIMEOUT_SECONDS", default_value_t = 600)]
+    pub(crate) round_timeout_seconds: u64,
 }
 
 /// Runs `args.rounds` rounds one after another, printing one json line per
@@ -65,7 +65,7 @@ pub(crate) async fn run(setup: &Setup, args: &Args) -> eyre::Result<Vec<RoundRep
     expected.sort();
 
     let mut reports = Vec::with_capacity(args.rounds);
-    let round_timeout = Duration::from_secs(args.round_timeout_secs);
+    let round_timeout = Duration::from_secs(args.round_timeout_seconds);
     for round in 0..args.rounds {
         let report = tokio::time::timeout(
             round_timeout,
@@ -75,7 +75,7 @@ pub(crate) async fn run(setup: &Setup, args: &Args) -> eyre::Result<Vec<RoundRep
         .map_err(|_| {
             eyre!(
                 "round {round} took longer than {} s",
-                args.round_timeout_secs
+                args.round_timeout_seconds
             )
         })??;
         println!(
@@ -168,7 +168,7 @@ async fn wait_ready(http: &reqwest::Client, args: &Args) -> eyre::Result<()> {
         .chain(&args.client_urls)
         .chain(std::iter::once(&args.recipient))
         .collect();
-    let deadline = Instant::now() + Duration::from_secs(args.ready_timeout_secs);
+    let deadline = Instant::now() + Duration::from_secs(args.ready_timeout_seconds);
     for node in nodes {
         let url = format!("{node}/health");
         while !http

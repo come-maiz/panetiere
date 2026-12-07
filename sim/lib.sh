@@ -22,8 +22,8 @@
 # cores. empty means no limit, and the node's thread pool assumes it has the
 # whole host.
 : "${BULLETIN_CPUS=}" "${SERVER_CPUS=4}" "${CLIENT_CPUS=1}" "${RECIPIENT_CPUS=8}"
-: "${SIM_READY_TIMEOUT_SECS:=120}"
-: "${SIM_ROUND_TIMEOUT_SECS:=600}"
+: "${SIM_READY_TIMEOUT_SECONDS:=120}"
+: "${SIM_ROUND_TIMEOUT_SECONDS:=600}"
 
 join() { local IFS=,; echo "$*"; }
 
@@ -102,8 +102,8 @@ coordinator_service() {
       <<: *setup
       SIM_ROUNDS: "$SIM_ROUNDS"
       SIM_LABEL: "$SIM_LABEL"
-      SIM_READY_TIMEOUT_SECS: "$SIM_READY_TIMEOUT_SECS"
-      SIM_ROUND_TIMEOUT_SECS: "$SIM_ROUND_TIMEOUT_SECS"
+      SIM_READY_TIMEOUT_SECONDS: "$SIM_READY_TIMEOUT_SECONDS"
+      SIM_ROUND_TIMEOUT_SECONDS: "$SIM_ROUND_TIMEOUT_SECONDS"
       SIM_BULLETIN: $(url bulletin)
       SIM_SERVER_URLS: $(join "${server_urls[@]}")
       SIM_CLIENT_URLS: $(join "${client_urls[@]}")

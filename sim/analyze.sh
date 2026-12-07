@@ -54,8 +54,8 @@ def median:
   elif length % 2 == 1 then .[(length - 1) / 2]
   else (.[length / 2 - 1] + .[length / 2]) / 2 end;
 def mbit_per_s:
-  ((.end_microseconds - .start_microseconds) / 1e6) as $secs
-  | if (.bytes // 0) > 0 and $secs > 0 then .bytes * 8 / $secs / 1e6 else null end;
+  ((.end_microseconds - .start_microseconds) / 1e6) as $seconds
+  | if (.bytes // 0) > 0 and $seconds > 0 then .bytes * 8 / $seconds / 1e6 else null end;
 # time covered by at least one span
 def busy_ms:
   map([.start_microseconds, .end_microseconds]) | sort
