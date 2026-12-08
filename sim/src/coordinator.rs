@@ -27,7 +27,7 @@ pub(crate) struct Args {
     #[arg(long, env = "SIM_ROUNDS", default_value_t = 1)]
     pub(crate) rounds: usize,
     /// How long to wait for every node to come up.
-    #[arg(long, env = "SIM_READY_TIMEOUT_SECONDS", default_value_t = 60)]
+    #[arg(long, env = "SIM_READY_TIMEOUT_SECONDS", default_value_t = 120)]
     pub(crate) ready_timeout_seconds: u64,
     /// How long one round may take before the run fails. Nodes give up on a
     /// silent connection by themselves, but the coordinator waits for each
