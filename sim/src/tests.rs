@@ -33,11 +33,11 @@ async fn round_over_localhost(encoding: Encoding) -> eyre::Result<()> {
         messages: 3,
         message_bytes: 32,
         encoding,
-        min_clients: 4,
     };
     let any = "127.0.0.1:0".parse()?;
 
-    let bulletin = spawn(bulletin::run).await?;
+    let s = setup.clone();
+    let bulletin = spawn(move |l| bulletin::run(l, s)).await?;
     let mut server_urls = Vec::new();
     for index in 0..setup.servers as u32 {
         let args = server::Args {

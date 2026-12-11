@@ -7,7 +7,7 @@ use axum::{Json, Router};
 use eyre::WrapErr as _;
 use panetiere::pke;
 use panetiere::protocol::client::Client;
-use panetiere::protocol::{ClientId, ServerId};
+use panetiere::protocol::ClientId;
 use rand::SeedableRng as _;
 use rand_chacha::ChaCha20Rng;
 use tokio::net::TcpListener;
@@ -39,7 +39,7 @@ struct Node {
     http: reqwest::Client,
     /// The servers' public keys, fetched in the first round. They are
     /// long-lived, so a real client has them before a round starts.
-    keys: OnceLock<Vec<(ServerId, pke::PublicKey)>>,
+    keys: OnceLock<Vec<pke::PublicKey>>,
 }
 
 pub(crate) async fn run(listener: TcpListener, setup: Setup, args: Args) -> eyre::Result<()> {
@@ -94,8 +94,7 @@ async fn round(
     post.extend_from_slice(&commitment);
     let url = format!("{}/{session}/client/{index}", node.args.bulletin);
     uploads.spawn(upload(node.http.clone(), "upload_post".into(), url, post));
-    for (sid, sealed) in sealed_openings {
-        let server = sid.get() as usize;
+    for (server, sealed) in sealed_openings.into_iter().enumerate() {
         let url = format!(
             "{}/opening/{session}/{index}",
             node.args.server_urls[server]
@@ -129,7 +128,7 @@ async fn upload(
 
 /// Every server's public key, in server id order, and one span for the
 /// downloads.
-async fn download_keys(node: &Node) -> eyre::Result<(Vec<(ServerId, pke::PublicKey)>, Span)> {
+async fn download_keys(node: &Node) -> eyre::Result<(Vec<pke::PublicKey>, Span)> {
     let requests = node
         .args
         .server_urls
@@ -142,9 +141,8 @@ async fn download_keys(node: &Node) -> eyre::Result<(Vec<(ServerId, pke::PublicK
         .iter()
         .enumerate()
         .map(|(i, (bytes, _))| {
-            let key = pke::PublicKey::try_from_bytes(bytes)
-                .map_err(|e| eyre::eyre!("key of server {i} does not parse: {e:?}"))?;
-            Ok((ServerId::new(i as u32), key))
+            pke::PublicKey::try_from_bytes(bytes)
+                .map_err(|e| eyre::eyre!("key of server {i} does not parse: {e:?}"))
         })
         .collect::<eyre::Result<Vec<_>>>()?;
     let spans: Vec<Span> = downloads.into_iter().map(|(_, span)| span).collect();
