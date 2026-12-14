@@ -240,7 +240,7 @@ fn run_cell(c: &Cell, reps: usize, run_seed: u64) -> CellResult {
     let seed = cell_seed(c, run_seed);
     let mut rng = ChaCha20Rng::from_seed(seed);
 
-    // Setup: CRS with the encoding, server keys, session.
+    // Setup: the common reference string with the encoding, server keys, session.
     let pp = ProtocolParams::from_seed(&rng.gen(), c.gamma, c.encoding, c.capacity, c.msg_bytes);
     pp.expand();
     let server_keys: Vec<pke::PrivateKey> = (0..c.gamma)
